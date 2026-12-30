@@ -1,12 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCase,changeCase,assessment,identityLabels,caseHistory,restoreCaseHistory} from '../troubleshoot-state.mjs';
-import {caseGuidance,retestFindingActions} from '../case-guidance.mjs';
+import {caseGuidance,retestFindingActions,pointChecks,testCoach} from '../case-guidance.mjs';
 import {translate} from '../locale.mjs';
 const apply=(s,...actions)=>actions.reduce(changeCase,s);
 const mapped=s=>Object.keys(identityLabels).reduce((v,key)=>changeCase(v,{type:'identity',key,value:true}),s);
 const trace=(s,from,to,strand,result)=>apply(s,{type:'vfl-point-checks'},{type:'trace',from,to},{type:'strand',value:strand},{type:'ready',value:true},{type:'record',result});
 const loop=(s,point,result,side)=>apply(s,{type:'place',kind:point===0||point===s.count+1?'lc':'mmc',point},{type:'loop-side',value:side},{type:'ready',value:true},{type:'record',result});
+const coach=s=>testCoach(s,assessment(s),caseGuidance(s));
+
+test('point status separates source, channel, skipped points and conflicting observations',()=>{
+  let s=loop(createCase(),2,'pass','local');
+  assert.equal(pointChecks(s,'ir').points[1].state,'unknown');
+  s=loop(s,1,'dark','local');
+  assert.equal(pointChecks(s,'ir').points[2].state,'unknown');
+  s=loop(s,2,'pass','local');
+  assert.equal(pointChecks(s,'ir').points[2].state,'conflict');
+  s=trace(trace(s,0,1,'tx','dark'),0,2,'rx','seen');
+  assert.equal(pointChecks(s,'vfl').points[2].state,'partial');
+  s=trace(s,0,2,'tx','seen');
+  assert.equal(pointChecks(s,'vfl').points[2].state,'conflict');
+  s=trace(s,3,2,'tx','seen');
+  assert.deepEqual(pointChecks(s,'vfl').points[2].results,['seen',undefined]);
+  assert.equal(pointChecks(s,'vfl').points[1].state,'unknown');
+});
+
+test('the request follows the recommended VFL check, then a manually placed test without recording it',()=>{
+  const s=loop(loop(loop(createCase(),3,'pass','remote'),2,'pass','remote'),1,'dark','remote');
+  assert.deepEqual(coach(s).request,['Test source: Remote LC legs','CAS 2','Strand A']);
+  const manual=apply(s,{type:'trace',from:0,to:1},{type:'strand',value:'rx'});
+  assert.deepEqual(coach(manual).request,['Test source: Local LC legs','CAS 1','Strand B']);
+  assert.equal(coach(manual).waiting,true);
+  assert.deepEqual(manual.traces,{});
+  for(const lang of ['es','fr','ar'])for(const value of [coach(s).missing,coach(s).reason,coach(manual).reason])
+    assert.notEqual(translate(value,lang),value);
+});
+
+test('an access boundary stays explicit after the last reachable loop and Normalize',()=>{
+  const local=changeCase(createCase(),{type:'reach',value:1});
+  const s=loop(loop(local,0,'pass','local'),1,'pass','local');
+  for(const state of [s,changeCase(s,{type:'normalize'})]) {
+    assert.deepEqual(pointChecks(state,'ir').points.map(p=>p.state),['passed','passed','inaccessible','inaccessible']);
+    assert.deepEqual(coach(state).request,['CAS 1','Remote optic']);
+    assert.notEqual(assessment(state).complete,true);
+  }
+});
 
 test('an unavailable reference stays unresolved and cannot stand in for a passing source check',()=>{
   let s=trace(mapped(createCase()),0,1,'rx','dark');

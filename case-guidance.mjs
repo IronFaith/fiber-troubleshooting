@@ -1,4 +1,4 @@
-import {assessment,isOptic,pointName,fiberPointName,loopEntries,nextCheckActions,parseTraceKey} from './troubleshoot-state.mjs?v=20261101';
+import {assessment,isOptic,pointName,fiberPointName,loopEntries,nextCheckActions,parseTraceKey,loopSource,traceFrom,traceStop,patchAt} from './troubleshoot-state.mjs?v=20261230';
 
 function recordedTests(s,source) {
   const rows=loopEntries(s).filter(e=>(e.side==='remote'?s.count+1:0)===source)
@@ -13,6 +13,88 @@ function recordedTests(s,source) {
     row.lanes[r.strand]=result;
   }
   return [...rows,...traces.sort((a,b)=>Math.abs(a.point-source)-Math.abs(b.point-source)||Number(b.head)-Number(a.head))];
+}
+
+// A passing route can cross an untested point. Only show actual readings here,
+// from the selected source and signal type, never inferred intermediate passes.
+export function pointChecks(s,layer) {
+  const vfl=layer==='vfl',source=vfl?(traceFrom(s)<=s.reach?traceFrom(s):0):loopSource(s);
+  const rows=recordedTests(s,source).filter(row=>row.kind===(vfl?'vfl':'loop'));
+  const points=Array.from({length:s.count+2},(_,point)=>{
+    if(point>s.reach)return {state:'inaccessible'};
+    if(vfl&&point===source)return {state:'source'};
+    const row=rows.find(r=>r.point===point&&!r.head);
+    const results=vfl?[row?.lanes.tx,row?.lanes.rx]:[row?.result];
+    const pass=vfl?'seen':'pass';
+    const mismatch=vfl&&row&&!isOptic(s,point)&&patchAt(s,point).port!==s.ports[point-1];
+    const sameOutput=vfl&&results.includes('swapped')&&results.some(r=>r==='seen'||r==='weak');
+    const conflict=mismatch||sameOutput||results.some((result,i)=>result===pass&&rows.some(r=>
+      (Math.abs(r.point-source)<Math.abs(point-source)||r.point===point&&r.head)&&
+      (vfl?r.lanes[i?'rx':'tx']==='dark':r.result!=='pass')));
+    const state=conflict?'conflict':results.some(r=>r&&r!==pass)?'suspect':
+      results.every(r=>r===pass)?'passed':results.some(Boolean)?'partial':'unknown';
+    return {state,results};
+  });
+  return {source,points};
+}
+
+// Explain the decision at the controls, including the limits of the test.
+export function testCoach(s,a,guide) {
+  const stop=traceStop(s);
+  const waiting=s.tool!=='link'&&!s.ready&&!stop?.blocked&&!stop?.closed;
+  const next=a.check??a.suggestion;
+  const tool=waiting?s.tool:next?.tool;
+  const point=waiting?s.selected:next?.to??next?.point;
+  const limited=s.reach<s.count+1;
+  const direct=tool==='loop'&&isOptic(s,point);
+  const reason=()=>{
+    if(waiting) return tool==='vfl'?'Check one strand at a time. Visible light does not measure loss.':
+      direct?'Loop TX back to RX without testing the installed cable.':'Compare the return with the optic’s limits before extending the test.';
+    if(a.complete)return a.why;
+    if(a.issue==='conflict')return a.why;
+    if(a.issue==='weak')return 'Dim VFL light is a visual observation, not a loss measurement.';
+    if(a.issue==='mapping'||a.issue==='polarity')return a.why;
+    if(a.issue==='dark') {
+      if(a.check)return a.check.to===a.observation.to?a.why:'Check the same strand closer to the source to narrow the suspect section.';
+      if(a.diagnostic?.step==='source')return 'A dark reference would point to the test setup before the installed fiber.';
+      if(a.needsIdentity&&a.sourceEvidence)return `Strand ${guide.strand} had light at ${fiberPointName(a.sourceEvidence.to,s)} but not at ${fiberPointName(a.observation.to,s)}. Confirm the mapping before blaming a part.`;
+      if(a.needsIdentity)return 'A pass belongs to the hardware tested. Confirm it is the intended path.';
+      return a.comparisonFinding??a.scope;
+    }
+    if(a.needsIdentity)return 'A pass belongs to the hardware tested. Confirm it is the intended path.';
+    if(tool==='link'&&s.disconnected?.length)return a.why;
+    if(tool==='link'&&limited)return 'Your checks stop here. Request readings and a path check beyond your access.';
+    if(tool==='link')return 'Passing a test does not verify service. Reconnect and check both devices.';
+    if(tool==='vfl') {
+      if(a.issue==='service'||a.check?.head)return a.next;
+      if(a.issue==='loop'&&a.suggestion?.tool==='vfl'&&a.check)
+        return 'Check both strands at the last passing cassette. Compare them where the loop failed.';
+      if(a.pair?.some(r=>!r.result))return 'One strand can pass while the other is dark. Check its partner at the same point.';
+      if(a.pair)return 'Compare both strands at the next point. Visible light does not measure optical loss.';
+      return 'Trace each strand separately. The failed loop alone cannot identify a strand.';
+    }
+    if(a.issue==='loop'&&a.tone==='suspect'&&a.from===a.to&&isOptic(s,a.from))
+      return 'The installed route was bypassed. Check the loop and optic setup first.';
+    if(a.issue==='loop'&&a.tone==='suspect'&&a.pair)return a.pair.every(r=>r.result==='seen')?
+      'Both strands can carry visible light and still lose too much infrared power.':a.next;
+    if(a.issue==='loop'&&a.tone==='suspect'&&!direct)return 'An intermediate loop separates the untested sections.';
+    if(a.issue==='loop'&&a.tone==='pass'&&tool==='loop')return isOptic(s,a.lastPass)?
+      'The optic returned light. The next loop adds the first cable and its connections.':
+      'This pair passed up to here. Move one cassette farther to test the added span.';
+    if(direct&&a.issue!=='service'&&s.tx!=='dark')return 'Loop TX back to RX without testing the installed cable.';
+    return a.why;
+  };
+  const missing=tool==='vfl'?'Check accessible labels and bends. Request a VFL with an LC adapter; leave continuity unverified.':
+    tool==='loop'?'Check the mapped ports and available readings. They cannot replace the missing loop test.':guide.unavailable;
+  const source=waiting?(tool==='vfl'?traceFrom(s):loopSource(s)):a.check?.from??(next?.side==='remote'?s.count+1:next?.side==='local'?0:a.source??0);
+  const request=tool==='vfl'?[`Test source: ${source===0?'Local LC legs':'Remote LC legs'}`,fiberPointName(point,s),
+    ...(waiting||a.check?[`Strand ${(waiting?s.strand:a.check.strand)==='tx'?'A':'B'}`]:[])]:
+    tool==='loop'?[`Test source: ${pointName(direct?point:source,s)}`,...(direct?[]:[pointName(point,s)])]:
+    tool==='link'&&limited?[pointName(s.reach,s),pointName(s.count+1,s)]:
+    a.observation?[`Test source: ${pointName(source,s)}`,...guide.area.split(' ↔ '),`Strand ${guide.strand}`]:[];
+  const needed=tool==='vfl'?['VFL with LC adapter and access to the viewing point']:tool==='loop'?
+    [direct?'Approved LC loopback and optic readings':'Approved MMC loopback, CAS access and optic readings']:guide.tools;
+  return {waiting,reason:reason(),missing,needed,request};
 }
 
 // Explain the existing evidence decision without turning instructions into results.

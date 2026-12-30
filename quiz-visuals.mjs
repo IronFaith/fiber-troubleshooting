@@ -1,5 +1,5 @@
 import {cassetteFront, loopIllustration, mmcLoopback} from './loop-visuals.mjs?v=2026110103';
-import {lcLoopback} from './test-tool-visuals.mjs?v=20261101';
+import {photo} from './equipment.mjs?v=20261230';
 import {opticIllustration} from './patching-visuals.mjs?v=20261101';
 import {lightFlow} from './light-visuals.mjs?v=1';
 import {connectedCaseVisual} from './connected-case.mjs?v=2026110103';
@@ -130,7 +130,7 @@ export function quizVisual(question,{answered=false,choice=null}={}) {
   else if(['simple-dark','simple-rx-dark','light-returns','healthy','weak'].includes(kind)) body=readings(kind,answered);
   else if(kind==='connections') body=`<p class="q-observation">Side views · tap a connection</p><div class="q-connection-choices">${[0,1].map(i=>target(question,i,`<strong>Connection ${i===0 ? 'A' : 'B'}</strong>${connector(i===0)}`,answered,choice)).join('')}</div>`;
   else if(kind==='seated-dark') body=`<div class="q-report-label">Connector after inspection and reseating</div>${connector(true)}<div class="quiz-reading reading-alert"><span>RX after reseating</span><strong class="signal-status">No signal</strong></div>`;
-  else if(kind==='dirty') body=svg(`<circle class="scope-face" cx="180" cy="104" r="80"/><circle class="scope-core" cx="180" cy="104" r="23"/><g class="q-contamination"><circle class="dirt" cx="171" cy="96" r="12"/><circle class="dirt" cx="199" cy="119" r="7"/><circle class="dirt" cx="142" cy="135" r="5"/></g>${answered ? '<circle class="q-inspection-ring" cx="180" cy="104" r="36"/>' : ''}${text(180,213,'Inspection image · isolated connector','text-anchor="middle"')}`,235,'Inspection view showing particles on the connector end face.');
+  else if(kind==='dirty') body=photo('residue','Inspection view showing particles on the connector end face.');
   else if(kind==='bend-change') body=bendChange(answered);
   else if(kind==='bend') {
     body=svg(`<rect class="q-manager" x="126" y="54" width="108" height="88" rx="5"/>${cord('M18 101 H130 Q180 111 230 101 H342')}
@@ -150,9 +150,9 @@ export function quizVisual(question,{answered=false,choice=null}={}) {
     body=`<p class="q-test-results"><strong>Direct loop: pass</strong><span>Restored link: still failing</span></p>${svg(art.drawing,art.height,'Approved direct LC loopback at the local optic. The loop test passed.')}<p class="q-observation">The remote device is in another room.</p>`;
   } else if(kind==='loop-location') {
     const art=loopIllustration('passive');
-    body=answered?svg(art.drawing,art.height,art.label):svg(mmcLoopback(142,42),92,'MMC loopback',230);
-  } else if(kind==='loop-tool-lc') body=svg(lcLoopback(115,23),88,'LC loopback',124);
-  else if(kind==='loop-tool-mmc') body=svg(mmcLoopback(142,42),92,'MMC loopback',230);
+    body=answered?svg(art.drawing,art.height,art.label):photo('mmcLoop','MMC loopback');
+  } else if(kind==='loop-tool-lc') body=photo('lcLoop','LC loopback');
+  else if(kind==='loop-tool-mmc') body=photo('mmcLoop','MMC loopback');
   else if(kind==='sections') body=trace(question,answered,choice);
   else if(kind==='vfl-setup') body=vflSetup(answered);
   else body=vfl(kind,answered);
@@ -160,14 +160,7 @@ export function quizVisual(question,{answered=false,choice=null}={}) {
 }
 
 export function quizThumbnail(topic) {
-  if(topic===6) return `<span class="q-quiz-thumb" aria-hidden="true">${svg(`<g transform="translate(20 60) scale(1.4)">${mmcLoopback(142,42)}</g>`,250)}</span>`;
-  const drawings=[
-    '<rect fill="#be2532" x="30" y="30" width="300" height="160" rx="10"/>'+text(180,95,'RX','class="q-white" text-anchor="middle"')+text(180,154,'No signal','class="q-white" text-anchor="middle"'),
-    '<rect class="q-cas" x="28" y="25" width="304" height="170" rx="8"/>'+[92,180,268].map(x=>`<rect class="q-adapter" x="${x-25}" y="78" width="50" height="80" rx="4"/><rect class="q-opening" x="${x-15}" y="90" width="30" height="55"/>`).join('')+text(180,64,'CAS','class="q-white" text-anchor="middle"'),
-    optic(55,0,250,'quiz-thumb'),
-    cord('M40 110 H320')+'<rect class="q-cas" x="50" y="62" width="70" height="100" rx="5"/><rect class="q-cas" x="237" y="62" width="70" height="100" rx="5"/>'+text(85,123,'✓','class="q-white" text-anchor="middle"')+text(272,123,'?','class="q-white" text-anchor="middle"')
-  ];
-  return `<span class="q-quiz-thumb" aria-hidden="true">${svg(drawings[topic],250)}</span>`;
+  return `<span class="q-quiz-thumb" aria-hidden="true">${photo(({0:'power',1:'mmc',2:'optic',3:'vfl',6:'mmcLoop'})[topic]??'lc')}</span>`;
 }
 
 // Achievement artwork is decorative; nearby labels carry the earned state and title.

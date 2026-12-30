@@ -1,13 +1,15 @@
 import {mountSiteCounter} from './site-counter.mjs?v=7';
+import {mountAcademy} from './academy.mjs?v=20261230';
+import {mountEquipment,photoGroup} from './equipment.mjs?v=20261230';
 import {vflPen} from './test-tool-visuals.mjs?v=20261101';
 import {polarityLesson,mountPolarityLesson} from './polarity-lesson.mjs?v=20261101';
 import { cassetteFront, loopIllustration, mmcHead, patchRouteIllustration, mmcPatchingIllustration } from './loop-visuals.mjs?v=2026110103';
 import { rackIllustration } from './rack-visuals.mjs?v=2026110103';
 import { mountCommunicationRoute } from './communication-route.mjs?v=2026110103';
-import { mountCourse, learningEntry } from './course.mjs?v=20261101';
-import { mountReference, linkLessonTerms } from './reference.mjs?v=2026110107';
+import { mountCourse, learningEntry } from './course.mjs?v=20261230';
+import { mountReference, linkLessonTerms } from './reference.mjs?v=20261230';
 import { opticIllustration } from './patching-visuals.mjs?v=20261101';
-import { mountPatchPractice } from './patch-practice.mjs?v=2026110103';
+import { mountPatchPractice } from './patch-practice.mjs?v=20261230';
 import { mountFanoutReplacement } from './fanout-replacement.mjs?v=2026110107';
 import { mountLightJourney } from './loop-lesson.mjs?v=2026110103';
 import { lightFlow, lightSource } from './light-visuals.mjs?v=1';
@@ -26,11 +28,11 @@ function link(text, href, className = '') {
 
 const menu = el('nav', 'learn-nav');
 menu.setAttribute('aria-label', 'Learning resources');
-const menuButton = el('button', 'learn-toggle', 'Learn');
+const menuButton = el('button', 'learn-toggle', 'Menu');
 menuButton.type = 'button';
 menuButton.setAttribute('aria-expanded', 'false');
 menuButton.setAttribute('aria-controls', 'learn-links');
-menuButton.setAttribute('aria-label', 'Learn');
+menuButton.setAttribute('aria-label', 'Menu');
 const menuPanel = el('div', 'learn-menu');
 menuPanel.id = 'learn-links'; menuPanel.hidden = true;
 menuPanel.append(el('p', '', 'Learning resources'));
@@ -42,21 +44,17 @@ if (document.querySelector('#quiz')) quizLink.setAttribute('aria-current', 'page
 menuPanel.append(courseLink, contentsLink, simulationsLink, quizLink, link('My progress', './quiz.html#progress'), link('Troubleshoot', './index.html', 'menu-return'));
 menu.append(menuButton, menuPanel);
 document.querySelector('header').append(menu);
-if(document.querySelector('#troubleshoot-workbench')) {
-  const entry = document.createElement('a');
-  entry.className = 'learning-entry';
+const entry = document.querySelector('.academy-start');
+if(entry) {
   const refreshEntry = () => {
     let storage;
     try { storage = window.localStorage; } catch { /* Reading works without storage. */ }
     const item = learningEntry(storage);
-    entry.href = item.href;
-    entry.replaceChildren();
-    const action = document.createElement('strong'); action.textContent = `${item.action} →`;
-    const title = document.createElement('span'); title.textContent = item.title;
-    entry.append(action,title);
+    entry.href = item.href === './learn.html#stage-1' ? './learn.html#optics' : item.href;
+    entry.querySelector('span').textContent = item.action;
+    entry.title = item.title;
   };
   refreshEntry();
-  document.querySelector('header').after(entry);
   window.addEventListener('pageshow',refreshEntry);
   window.addEventListener('storage',event=>{if(event.key==='fiber-learn-chapter-v1') refreshEntry();});
 }
@@ -410,7 +408,8 @@ function renderPatchingLesson(lesson,markupOnly=false) {
       <p class="picture-note">Moving blue lines illustrate the intended IR path, not a measured result. Use the health check if light is missing.</p>
     </section>
     <section id="mmc-fanout" class="lesson-section" aria-labelledby="mmc-fanout-title">
-      <h3 id="mmc-fanout-title">One MMC head. 12 legs.</h3>
+      <h3 id="mmc-fanout-title">Match the MMC head &amp; legs</h3>
+      <h4>Practice example · 12 legs</h4>
       <p class="section-intro">The head identifies this fanout. Its 12 legs belong to the same assembly.</p>
       <p class="fanout-serial"><span>Example head serial</span><strong>SN.4827.0619</strong></p>
       <p class="section-intro">Choose a leg to trace it back to the head.</p>
@@ -447,6 +446,7 @@ function renderSimulations() {
     <section id="patch-practice" class="lesson-section" aria-labelledby="practice-title">
       <h3 id="practice-title">LC & MMC patching</h3>
       <p class="section-intro">Read a mock connection record ticket, choose a connector, then drag it to the port—or tap the connector and port. Practice any ticket or take the 5-question exam.</p>
+      <details class="equipment-compare"><summary>Compare LC and MMC</summary>${photoGroup(['lc','mmc'])}</details>
       <div id="patch-lab" class="patch-lab"></div>
       <p class="picture-note">Each ticket provides a fictional position map. Matching a port does not prove light or link health. Follow the approved procedure and verify the actual connection.</p>
     </section>
@@ -573,4 +573,8 @@ if (lesson) {
   }
 }
 
-if (!['devices','patching'].includes(lesson?.dataset.chapter)) mountSiteCounter();
+if (!['devices','patching'].includes(lesson?.dataset.chapter)) {
+  mountAcademy();
+  mountEquipment();
+  mountSiteCounter();
+}

@@ -37,6 +37,7 @@ test('an adjacent failed passive loop advances to VFL from the tested end instea
     assert.equal(a.suggestion.tool,'vfl');
     assert.equal(a.suggestion.point,far);
     assert.equal(a.suggestion.side??'local',side);
+    assert.deepEqual([a.check.from,a.check.to,a.check.strand],[from,near,'tx']);
     assert.ok(!a.causes.some(c=>c.id==='optic'));
   }
 });

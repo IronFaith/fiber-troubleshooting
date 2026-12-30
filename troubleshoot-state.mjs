@@ -344,6 +344,12 @@ function combinedLoopAssessment(s) {
   const failed=[local,remote].filter(a=>a?.tone==='suspect');
   if(failed.length) {
     const chosen=failed.find(a=>a.from===a.to)??(s.loopSide==='remote'&&remote?.tone==='suspect'?remote:failed[0]);
+    // The failed loop is the boundary. Start visible-light checks at the
+    // nearer passive for comparison, not at the optic or on the opposite end.
+    if(chosen.suggestion?.tool==='vfl'&&chosen.lastPass!==chosen.source) {
+      const from=chosen.source,to=chosen.lastPass;
+      chosen.check=traceCheck({from,to,strand:'tx'},`VFL from ${fiberPointName(from,s)} → ${fiberPointName(to,s)}`);
+    }
     const other=failed.find(a=>a!==chosen);
     const opposite=chosen===remote?local:remote;
     const overlaps=opposite?.tone==='pass'&&chosen.from!==chosen.to&&(chosen===remote?opposite.lastPass>=chosen.to:opposite.lastPass<=chosen.from);

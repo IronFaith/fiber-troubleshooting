@@ -1,7 +1,7 @@
 import {cassetteFront,mmcHead} from './loop-visuals.mjs?v=2026110103';
 import {lcConnector,lcLoopback,vflPen} from './test-tool-visuals.mjs?v=20261101';
 import {lightFlow,lightSource} from './light-visuals.mjs?v=1';
-import {pointName,loopLabels,simulatedReadings,simulatedTrace,connectionAt,traceFrom,traceKey,patchAt,traceStop,recordedContinuity,isOptic,loopSource,loopResult,loopEntries} from './troubleshoot-state.mjs?v=20261101';
+import {pointName,loopLabels,simulatedReadings,simulatedTrace,connectionAt,traceFrom,traceKey,patchAt,traceStop,recordedContinuity,isOptic,loopSource,loopResult,loopEntries} from './troubleshoot-state.mjs?v=20261230';
 
 // At the observation cassette, open the onward connection, not the MMC
 // carrying light from the source. The selected port is the viewing face.
@@ -319,5 +319,6 @@ export function workbenchDiagram(s,loopControls='',{stacked=false}={}) {
     return jacket+['tx','rx'].map(strand=>{const paths=desktopBridge(s,span.point,centers,strand);return (bundled?'':`<g class="ts-external-cord">${cord(paths.path)}</g>`)+flowOnCord(paths.path,paths.back,section(s,coverage,span.point,strand),strand);}).join('');
   }).join('');
   // Status badges sit beside their cable ends; there is no second light diagram.
-  return `<div class="ts-path-scene" style="width:${width}px;min-width:${centers.length*225}px;--cord-sections:${s.count+1};--cord-margin:${135/width*100}%"><svg viewBox="0 0 ${width} ${nodeHeight}" role="group">${nodes.map(node=>node.drawing).join('')}${bridges}${nodes.map(node=>node.flow).join('')}${centers.map((cx,point)=>`<g transform="translate(${cx-135} 0)">${fault(point)}</g>`).join('')}</svg>${loopControls?`<div class="ts-loop-slot" style="margin-left:${(centers[s.selected]-128)/width*100}%;width:${256/width*100}%">${loopControls}</div>`:''}<div class="ts-cord-summaries">${coverage.spans.map(span=>spanLabel(s,coverage,span.point)).join('')}</div></div>`;
+  const panel=loopControls?`<div class="ts-loop-slot" style="--loop-left:${(centers[s.selected]-128)/width*100}%;--loop-width:${256/width*100}%">${loopControls}</div>`:'';
+  return `<div class="ts-path-scene" style="width:${width}px;min-width:${centers.length*225}px;--cord-sections:${s.count+1};--cord-margin:${135/width*100}%"><svg viewBox="0 0 ${width} ${nodeHeight}" role="group">${nodes.map(node=>node.drawing).join('')}${bridges}${nodes.map(node=>node.flow).join('')}${centers.map((cx,point)=>`<g transform="translate(${cx-135} 0)">${fault(point)}</g>`).join('')}</svg>${panel}<div class="ts-cord-summaries">${coverage.spans.map(span=>spanLabel(s,coverage,span.point)).join('')}</div></div>`;
 }

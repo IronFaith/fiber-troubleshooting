@@ -2,6 +2,7 @@ import {startExamCount,recordExamCompletion} from './site-counter.mjs?v=7';
 import {cassetteFront, mmcHead} from './loop-visuals.mjs?v=2026110103';
 import {opticIllustration} from './patching-visuals.mjs?v=20261101';
 import {patchCableVisual} from './patch-cable-visuals.mjs?v=1';
+import {photo} from './equipment.mjs?v=20261230';
 import {patchTasks,headSerial,placementCorrect,placementExplanation,recordPatchAnswer,patchResult,loadPatchBest,savePatchBest,loadPatchDraft,savePatchDraft,clearPatchDraft} from './patch-practice-data.mjs?v=2026110103';
 
 function connectorArt(kind) {
@@ -211,7 +212,7 @@ export function mountPatchPractice(host) {
       </div>
       <p class="lab-instruction">Pull the cable to a port. Or select its connector, then tap the port.</p>
       <div class="lab-workbench">
-      <div class="lab-tray" role="group" aria-label="Choose a connector">${['lc','mmc'].map(kind=>`<button type="button" data-connector="${kind}" aria-pressed="false" aria-label="Select ${kind==='lc' ? 'LC leg' : 'MMC head'}">${connectorArt(kind)}<strong>${kind==='lc' ? 'LC leg' : 'MMC head'}</strong></button>`).join('')}</div>
+      <div class="lab-tray" role="group" aria-label="Choose a connector">${['lc','mmc'].map(kind=>`<button type="button" data-connector="${kind}" aria-pressed="false" aria-label="Select ${kind==='lc' ? 'LC leg' : 'MMC head'}">${photo(kind)}${connectorArt(kind)}<strong>${kind==='lc' ? 'LC leg' : 'MMC head'}</strong></button>`).join('')}</div>
       <div class="lab-board"></div>
       </div>
       <p class="lab-feedback" role="status" aria-live="polite" aria-atomic="true">${mode==='practice' ? current.kind==='lc' ? 'Use the supplied position map. Check which way the purple tab faces.' : 'Match the CAS and port in the ticket. The serial alone does not tell you the port.' : 'Choose your connector, then make one placement.'}</p>
