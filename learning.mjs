@@ -1,15 +1,15 @@
 import {mountSiteCounter} from './site-counter.mjs?v=7';
-import {mountAcademy} from './academy.mjs?v=20261230';
-import {mountEquipment,photoGroup} from './equipment.mjs?v=20261230';
+import {mountAcademy} from './academy.mjs?v=2026123001';
+import {mountEquipment,photoGroup} from './equipment.mjs?v=2026123001';
 import {vflPen} from './test-tool-visuals.mjs?v=20261101';
 import {polarityLesson,mountPolarityLesson} from './polarity-lesson.mjs?v=20261101';
 import { cassetteFront, loopIllustration, mmcHead, patchRouteIllustration, mmcPatchingIllustration } from './loop-visuals.mjs?v=2026110103';
 import { rackIllustration } from './rack-visuals.mjs?v=2026110103';
 import { mountCommunicationRoute } from './communication-route.mjs?v=2026110103';
-import { mountCourse, learningEntry } from './course.mjs?v=20261230';
-import { mountReference, linkLessonTerms } from './reference.mjs?v=20261230';
+import { mountCourse, learningEntry, quickGuide } from './course.mjs?v=2026123001';
+import { mountReference, linkLessonTerms } from './reference.mjs?v=2026123001';
 import { opticIllustration } from './patching-visuals.mjs?v=20261101';
-import { mountPatchPractice } from './patch-practice.mjs?v=20261230';
+import { mountPatchPractice } from './patch-practice.mjs?v=2026123001';
 import { mountFanoutReplacement } from './fanout-replacement.mjs?v=2026110107';
 import { mountLightJourney } from './loop-lesson.mjs?v=2026110103';
 import { lightFlow, lightSource } from './light-visuals.mjs?v=1';
@@ -46,11 +46,12 @@ menu.append(menuButton, menuPanel);
 document.querySelector('header').append(menu);
 const entry = document.querySelector('.academy-start');
 if(entry) {
+  document.querySelector('.academy-model').insertAdjacentHTML('beforeend',quickGuide());
   const refreshEntry = () => {
     let storage;
     try { storage = window.localStorage; } catch { /* Reading works without storage. */ }
     const item = learningEntry(storage);
-    entry.href = item.href === './learn.html#stage-1' ? './learn.html#optics' : item.href;
+    entry.href = item.href;
     entry.querySelector('span').textContent = item.action;
     entry.title = item.title;
   };

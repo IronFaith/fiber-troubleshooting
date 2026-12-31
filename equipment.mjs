@@ -1,5 +1,6 @@
 // Keep the manufacturer's photos and demonstrations on their original pages.
-import {illustration as photo} from './academy.mjs?v=20261230';
+import {illustration as photo} from './academy.mjs?v=2026123001';
+import {parts} from './component-data.mjs?v=2026123001';
 export {photo};
 const sylex = product => ['SYLEX',`https://www.sylex.sk/product/${product}/`];
 const flex = product => ['FLEXOPTIX',`https://www.flexoptix.net/en/${product}.html`];
@@ -38,56 +39,34 @@ export const equipment={
     ...inspection(cleaning)]
 };
 
-// Rack and port lessons lead with their interactive maps. The real panel and
-// LC module are optional examples in Equipment sources, not the practice CAS.
+// Introduce each part once. Later lessons use their own working diagrams.
 const lessonPhotos={
-  optics:['optic','vfl'],path:['lc','fiber'], 'trace-loops':['optic','lc'],
-  viewpoint:['lc','optic'],'mmc-fanout':['mmc','bundle'],
-  'fim-path':['bundle','mmc'],'lc-position':['lc','optic'],
-  'worked-ticket':['lc','mmc'],'lldp-neighbors':['optic'],readings:['power','optic'],
-  'polarity-checks':['lc','mmc'],'fault-evidence':['mmc','inspect'],cleaning:['residue','clear'],
-  vfl:['vfl','lc'],'test-evidence':['vfl','power'],loopbacks:['lcLoop','mmcLoop'],
-  'compare-loops':['lcLoop','mmcLoop'],'change-evidence':['inspect','power'],'connected-case':['vfl','power']
+  optics:['optic','vfl'],path:['lc','fiber'],'mmc-fanout':['mmc','bundle'],
+  readings:['power'],'fault-evidence':['inspect'],cleaning:['residue','clear'],
+  loopbacks:['lcLoop','mmcLoop']
 };
 const demos={
   mmc:'https://www.youtube.com/watch?v=tXFPiskgfMo',
   lc:'https://www.youtube.com/watch?v=Wi-XeIaR34Y'
 };
-const fullComparisons=new Set(['optics','path','mmc-fanout','lc-position','readings','cleaning','test-evidence','loopbacks']);
 const link=(url,label)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
 function sources(key,expanded=false) {
-  const [,,maker,url]=equipment[key];
-  return `<div class="equipment-links">${link(url,`<span>Photos</span> · <bdi>${maker}</bdi>`)}${demos[key]?link(demos[key],'<span>Watch US Conec</span>'):''}
+  const [label,,maker,url]=equipment[key];
+  return `<div class="equipment-links"><a class="part-link" href="./components.html#part-${key}"><span>How it works</span><span class="sr-only">: <span>${label}</span></span></a>${link(url,`<span>Photos</span> · <bdi>${maker}</bdi>`)}${demos[key]?link(demos[key],'<span>Watch US Conec</span>'):''}
     ${expanded&&key==='mmc'?link('https://www.usconec.com/featured-products/mmc-connector-solutions/speed-of-deployment','<span>US Conec: MMC alignment &amp; polarity</span>'):''}</div>`;
 }
-export function photoGroup(keys,compact=false) {
-  return `<div class="equipment-group${compact?' compact-photos':''}">${keys.map(key=>{
-    const [label,cue]=equipment[key];
-    return `<div class="equipment-item"><button type="button" data-photo="${key}" aria-haspopup="dialog">${photo(key)}<strong>${label}</strong></button>
-      ${compact?'':`<p>${cue}</p>${sources(key)}`}</div>`;
+export function photoGroup(keys) {
+  return `<div class="equipment-group">${keys.map(key=>{
+    const [label]=equipment[key];
+    return `<div class="equipment-item">${photo(key)}<div><strong>${label}</strong><p>${parts[key].role}</p></div>${sources(key)}</div>`;
   }).join('')}</div>`;
 }
 export function mountEquipment() {
-  const modal=document.createElement('dialog');
-  modal.className='equipment-dialog';
-  modal.setAttribute('aria-labelledby','equipment-title');
-  document.body.append(modal);
-  document.addEventListener('click',event=>{
-    const key=event.target.closest('[data-photo]')?.dataset.photo;
-    if(!key)return;
-    const [label,cue]=equipment[key];
-    modal.innerHTML=`<form method="dialog"><h2 id="equipment-title">${label}</h2><button autofocus>Close ×</button></form>
-      ${photo(key,label)}<p>${cue}</p>${sources(key,true)}`;
-    modal.showModal();
-    modal.scrollTop=0;
-  });
-  const hero=document.querySelector('.academy-model');
-  if(hero)hero.insertAdjacentHTML('afterbegin',`<button type="button" class="hero-photo" data-photo="mmc" aria-haspopup="dialog">
-    ${photo('mmc')}<span>MMC head</span></button>${sources('mmc')}`);
+  if(document.querySelector('.component-guide'))return;
   for(const section of document.querySelectorAll('.course .lesson-section')) {
     const keys=lessonPhotos[section.id];
-    if(keys)section.querySelector('.lesson-objective').insertAdjacentHTML('afterend',photoGroup(keys,!fullComparisons.has(section.id)));
+    if(keys)section.querySelector('.lesson-objective').insertAdjacentHTML('afterend',photoGroup(keys));
   }
   document.querySelector('.site-credit')?.insertAdjacentHTML('beforeend',`<details class="academy-data"><summary>Equipment sources</summary>
-    ${Object.entries(equipment).map(([key,[label]])=>`<div class="equipment-source"><button type="button" data-photo="${key}" aria-haspopup="dialog">${label}</button>${sources(key)}</div>`).join('')}</details>`);
+    ${Object.entries(equipment).map(([key,[label,cue]])=>`<div class="equipment-source">${photo(key)}<div><strong>${label}</strong><p>${cue}</p>${sources(key,true)}</div></div>`).join('')}</details>`);
 }

@@ -15,6 +15,19 @@ const endFace=`<circle cx="120" cy="68" r="62" fill="url(#art-graphite)"/>
   <circle cx="120" cy="68" r="34" fill="#e6f1f4" stroke="#849ba4"/>
   <circle cx="120" cy="68" r="5" fill="#91a5af" stroke="#667f8a"/>`;
 const drawings={
+  port:`<rect x="9" y="36" width="222" height="64" rx="6" fill="url(#art-graphite)"/>
+    ${repeat(4,i=>`<rect x="${22+i*51}" y="52" width="42" height="32" rx="3" fill="url(#art-shell)"/>
+      <rect x="${26+i*51}" y="56" width="34" height="24" fill="#142030"/>
+      <path d="M${30+i*51} 76h26" stroke="#dbab49" stroke-width="3" stroke-dasharray="2 2"/>`)}
+    <rect x="72" y="51" width="44" height="34" rx="3" fill="none" stroke="#56bcff" stroke-width="4"/>`,
+  ferrule:`<rect x="28" y="49" width="146" height="38" fill="url(#art-shell)"/>
+    <rect x="0" y="44" width="66" height="48" rx="4" fill="url(#art-cobalt)"/>
+    <ellipse cx="174" cy="68" rx="9" ry="19" fill="#f6f8fa" stroke="#8c9aab"/>
+    <path d="M15 68H174" stroke="#0571bd" stroke-width="4" stroke-dasharray="6 3"/><circle cx="174" cy="68" r="4" fill="#126fc4"/>`,
+  splice:`<path d="M0 68H240" stroke="#fab916" stroke-width="16"/>
+    <path d="M55 68H185" stroke="url(#art-shell)" stroke-width="16"/>
+    <rect x="54" y="48" width="132" height="40" rx="10" fill="#d7e7ef" stroke="#879dae" stroke-width="2"/>
+    <path d="M54 68H186" stroke="#1281c2" stroke-width="5"/><circle cx="120" cy="68" r="9" fill="none" stroke="#06497b" stroke-width="2"/>`,
   fiber:`<path d="M105 31H68C-5 31 -5 105 68 105H105" stroke="#e6a307" stroke-width="9" fill="none"/>
     <path d="M105 30H68C-5 30 -5 104 68 104H105" stroke="#ffda43" stroke-width="6" fill="none"/>
     ${mmcHead(124,7,false)}${mmcHead(124,81,false)}`,
@@ -122,7 +135,6 @@ export function mountAcademy() {
   updateActive();
   window.addEventListener('hashchange',updateActive);
   document.querySelectorAll('.academy-grid a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',art(['optic','lc','vfl','power'][i])));
-  document.querySelectorAll('.contents-chapter h4 a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',art(['optic','bundle','power','vfl','inspect'][i])));
   document.querySelectorAll('.fg-steps > li').forEach((li,i)=>li.insertAdjacentHTML('afterbegin',art(['bundle','mmc','list','lc','power'][i])));
   document.querySelector('.site-credit')?.insertAdjacentHTML('beforeend',`<details class="academy-data">
     <summary>Privacy</summary><p>Progress stays in this browser. The course counter stores a random browser ID without an expiry and counts exam completions and active time. It does not receive answers or scores.</p>

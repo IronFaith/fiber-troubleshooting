@@ -1,4 +1,5 @@
-import {chapters,lessonSupport,takeaways,legacyCourseAnchors,lessonNavigation} from './course-data.mjs?v=20261230';
+import {chapters,lessonSupport,topicLabels,takeaways,legacyCourseAnchors,lessonNavigation} from './course-data.mjs?v=2026123001';
+import {art} from './academy.mjs?v=2026123001';
 export {chapters,lessonNavigation};
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function resolvePosition(value) {
@@ -23,26 +24,32 @@ export function courseDestination(pathname,hash='') {
   if(page==='patching.html'&&hash==='#patch-practice')return null;
   return hash||(page==='devices.html'?'#chapter-2':page==='patching.html'?'#chapter-3':'#stage-1');
 }
+export function quickGuide() {
+  return `<nav class="quick-guide" aria-label="Fiber at a glance">${chapters.map((stage,i)=>
+    `<a href="./learn.html#stage-${i+1}">${art(stage.art)}<span><strong>${stage.title}</strong><span>${stage.tip}</span></span></a>`).join('')}</nav>`;
+}
+function topicLinks(stage) {
+  return `<ul class="topic-links">${stage.sections.map(id=>`<li><a href="#${id}" title="${escape(lessonSupport[id][0])}">${escape(topicLabels[id])}</a></li>`).join('')}</ul>`;
+}
 export function mountCourse(host,renderStage,onChapter=()=>{}) {
   const storageKey='fiber-learn-chapter-v1';
   let saved='';
   try {saved=localStorage.getItem(storageKey)||'';} catch {/* Optional. */}
   host.classList.add('course');
-  host.innerHTML=`<h2 id="course-title">Your learning path</h2>
-    <p class="lesson-intro">All lessons are open. Jump to a topic below or scroll through the five stages.</p>
-    <div id="contents" class="course-contents">
-      <nav class="contents-panel" aria-labelledby="contents-title">
-        <div class="contents-heading"><h3 id="contents-title">Table of contents</h3><button type="button" class="course-reference" data-reference="" aria-haspopup="dialog">Quick reference</button></div>
+  host.innerHTML=`<div id="contents" class="course-contents">
+      <nav class="contents-panel" aria-labelledby="course-title">
+        <div class="contents-heading"><h2 id="course-title">Table of contents</h2><a class="parts-link" href="./components.html">How components work</a><button type="button" class="course-reference" data-reference="" aria-haspopup="dialog">Quick reference</button></div>
         <div class="contents-grid">${chapters.map((stage,i)=>`<section class="contents-chapter" aria-labelledby="contents-stage-${i+1}">
-          <h4 id="contents-stage-${i+1}"><a href="#stage-${i+1}"><span class="contents-number" aria-hidden="true">${i+1}</span><span>${stage.title}</span></a></h4>
-          <div class="contents-group"><ul>${stage.sections.map(id=>`<li><a href="#${id}">${lessonSupport[id][0]}</a></li>`).join('')}</ul></div></section>`).join('')}</div>
+          <h3 id="contents-stage-${i+1}"><a href="#stage-${i+1}"><span class="contents-number" aria-hidden="true">${i+1}</span><span>${stage.title}</span>${art(stage.art)}</a></h3>
+          <div class="contents-group">${topicLinks(stage)}</div></section>`).join('')}</div>
         <p class="contents-note">Dotted-underlined terms open a definition. Your place is saved on this device.</p>
       </nav>
     </div>
     <div class="course-chapters">${chapters.map((stage,i)=>`<section class="course-chapter" id="stage-${i+1}">
       <h2 class="course-chapter-heading" id="stage-heading-${i+1}">
-        <span class="course-number" aria-hidden="true">${i+1}</span><span><strong>${stage.title}</strong><span class="course-summary">${stage.summary}</span></span>
+        <span class="course-number" aria-hidden="true">${i+1}</span><span><strong>${stage.title}</strong><span class="course-summary">${stage.tip}</span></span>
       </h2>
+      <nav class="stage-topics" aria-labelledby="stage-heading-${i+1}">${topicLinks(stage)}</nav>
       <div class="course-chapter-body" id="stage-body-${i+1}" data-chapter="${stage.key}" role="region" aria-labelledby="stage-heading-${i+1}"></div>
     </section>`).join('')}</div>`;
   const bodies=[...host.querySelectorAll('.course-chapter-body')];
@@ -51,7 +58,7 @@ export function mountCourse(host,renderStage,onChapter=()=>{}) {
     if(current===topic)return;
     current=saved=topic;
     try {localStorage.setItem(storageKey,topic);}catch {/* Optional. */}
-    host.querySelectorAll('.course-contents a').forEach(link=>{
+    host.querySelectorAll('.topic-links a').forEach(link=>{
       if(link.getAttribute('href')===`#${topic}`)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
     });
     bodies.forEach(item=>item.dispatchEvent(new CustomEvent('coursevisibility',{detail:{topic}})));
@@ -60,13 +67,17 @@ export function mountCourse(host,renderStage,onChapter=()=>{}) {
     const stage=chapters[index];
     renderStage(body,stage);
     body.querySelector('.chapter-count').textContent=`Stage ${index+1} of ${chapters.length}`;
+    body.querySelector('.chapter-count').insertAdjacentHTML('afterend',`<nav class="stage-jumps" aria-label="Your learning path">${chapters.map((item,n)=>
+      `<a href="#stage-${n+1}" ${n===index?'aria-current="step"':''} title="${item.title}">${item.short}</a>`).join('')}</nav>`);
     const controls=document.createElement('div');controls.className='course-reading-tools';
     controls.innerHTML='<button type="button" class="course-outline">Contents ↑</button><button type="button" class="course-reference" data-reference="" aria-haspopup="dialog">Reference</button>';
     controls.querySelector('.course-outline').addEventListener('click',()=>navigate('#contents'));
     body.querySelector('.chapter-heading').insertBefore(controls,body.querySelector('.lesson-motion'));
     stage.sections.forEach((id,i)=>{
       const section=body.querySelector(`#${id}`),[,goal,question,answer]=lessonSupport[id];
-      const label=document.createElement('p');label.className='topic-position';label.textContent=`Lesson ${i+1} of ${stage.sections.length}`;section.prepend(label);
+      const label=document.createElement('p');label.className='topic-position';
+      const next=lessonNavigation(id).next;
+      label.innerHTML=`<span>Lesson ${i+1} of ${stage.sections.length}</span>${next?`<a href="#${next}">Next lesson</a>`:''}`;section.prepend(label);
       const objective=document.createElement('p');objective.className='lesson-objective';
       objective.innerHTML=`<b>What you’ll learn</b><span>${escape(goal)}</span>`;section.querySelector('h3').after(objective);
       if(takeaways[id]&&!section.querySelector('.lesson-takeaway')) {
@@ -93,7 +104,7 @@ export function mountCourse(host,renderStage,onChapter=()=>{}) {
     });
   }
   function showContents() {
-    const contents=host.querySelector('#contents'),heading=contents.querySelector('h3');
+    const contents=host.querySelector('#contents'),heading=contents.querySelector('h2');
     contents.scrollIntoView({block:'start'});heading.tabIndex=-1;heading.focus({preventScroll:true});
   }
   function navigate(hash,focus=false) {

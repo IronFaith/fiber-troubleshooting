@@ -25,6 +25,16 @@ export const lessonSupport = {
   'connected-case':['Work one case from both ends','Combine evidence and verify recovery before closing the case.','One RX reading improves into range. What still needs checking?','Check every required lane, link operation and the expected endpoint identity. Record the change and the final results.']
 };
 
+export const topicLabels = {
+  optics:'Light sources',path:'Fiber path','trace-loops':'Follow the data',ends:'Mapped passives',
+  viewpoint:'Local & remote','mmc-fanout':'MMC head & legs',
+  position:'Rack position',ports:'Confirm the ports','fim-path':'Connection record','lc-position':'LC position',
+  'rack-path':'Rack view','worked-ticket':'Practice ticket','lldp-neighbors':'LLDP neighbors',
+  readings:'Reading limits','polarity-checks':'Polarity','fault-evidence':'Faults',
+  cleaning:'Inspection',vfl:'VFL tracing','test-evidence':'Continuity vs. loss',loopbacks:'Loopbacks',
+  'compare-loops':'Compare tests','change-evidence':'Verify a change','connected-case':'Worked case'
+};
+
 export const takeaways = {
   optics:'The optic carries device data as infrared light. A VFL supplies separate red light for tracing.',
   'trace-loops':'Devices exchange data; their optics convert it. The fiber and passives carry the light between them.',
@@ -38,15 +48,15 @@ export const takeaways = {
 };
 
 export const chapters = [
-  {key:'equipment',title:'Know the equipment',summary:'Recognize the parts and follow the light.',sections:['optics','path','trace-loops','ends','viewpoint','mmc-fanout'],
+  {key:'equipment',title:'Know the equipment',short:'Parts',art:'optic',tip:'TX sends light. RX receives it. The fiber carries it between devices.',summary:'Recognize the parts and follow the light.',sections:['optics','path','trace-loops','ends','viewpoint','mmc-fanout'],
     practice:['Try both data directions','#trace-loops']},
-  {key:'connection',title:'Identify the correct connection',summary:'Find the device, match the connection record and confirm the destination.',sections:['position','ports','fim-path','lc-position','rack-path','worked-ticket','lldp-neighbors'],
+  {key:'connection',title:'Identify the correct connection',short:'Route',art:'mmc',tip:'Match the LC leg, MMC head and CAS port to the connection record.',summary:'Find the device, match the connection record and confirm the destination.',sections:['position','ports','fim-path','lc-position','rack-path','worked-ticket','lldp-neighbors'],
     practice:['Practice LC & MMC patching','./simulations.html#patch-practice'],exam:['Hands-on patching','./simulations.html?exam=patching#practice']},
-  {key:'readings',title:'Understand the readings',summary:'Read limits, separate symptoms and keep causes open.',sections:['readings','polarity-checks','fault-evidence'],
+  {key:'readings',title:'Understand the readings',short:'Power',art:'power',tip:'Compare RX with the optic’s limits. Low power alone can’t tell you which part failed.',summary:'Read limits, separate symptoms and keep causes open.',sections:['readings','polarity-checks','fault-evidence'],
     practice:['Compare readings with limits','#readings'],exam:['Understand the light','./quiz.html#exam-understand-light']},
-  {key:'tests',title:'Choose and use a test',summary:'Know why, where and how to test—and what remains untested.',sections:['cleaning','vfl','test-evidence','loopbacks'],
+  {key:'tests',title:'Choose and use a test',short:'Tests',art:'vfl',tip:'A loop checks the return path. A VFL traces an isolated strand, but doesn’t measure loss.',summary:'Know why, where and how to test—and what remains untested.',sections:['cleaning','vfl','test-evidence','loopbacks'],
     practice:['Compare LC and MMC loops','#loopbacks'],exam:['Loopbacks','./quiz.html#exam-loopbacks']},
-  {key:'isolation',title:'Isolate and verify',summary:'Narrow the section, retest changes and prove recovery.',sections:['compare-loops','change-evidence','connected-case'],
+  {key:'isolation',title:'Isolate and verify',short:'Verify',art:'mmcLoop',tip:'CAS 1 passes, CAS 2 fails? Check the added span and loop setup, then verify service.',summary:'Narrow the section, retest changes and prove recovery.',sections:['compare-loops','change-evidence','connected-case'],
     practice:['Open troubleshooting','./index.html'],exam:['Read the evidence','./quiz.html#exam-read-evidence']}
 ].map(stage=>({...stage,groups:[{title:stage.title,topics:stage.sections.map(id=>[id,lessonSupport[id][0]])}]}));
 

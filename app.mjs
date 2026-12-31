@@ -1,5 +1,5 @@
 import { loopIllustration } from './loop-visuals.mjs?v=2026110103';
-import {photo} from './equipment.mjs?v=20261230';
+import {photo} from './equipment.mjs?v=2026123001';
 import { lightFlow, lightSource } from './light-visuals.mjs?v=1';
 import { nodes, destination, currentNode, answerQuestion, goBack, restoreHistory, fiberTrace } from './flow.mjs?v=20261101';
 
@@ -156,7 +156,7 @@ function render(moveFocus = false) {
   card.append(title, el('p', 'instruction', node.instruction));
   if (node.visual) {
     const key=node.visual==='fiber'?'vfl':node.visual==='direct'?'lcLoop':'mmcLoop';
-    card.insertAdjacentHTML('afterbegin',`<button type="button" class="guide-photo" data-photo="${key}" aria-haspopup="dialog">${photo(key,key==='vfl'?'VFL':key==='lcLoop'?'LC loopback':'MMC loopback')}</button>`);
+    card.insertAdjacentHTML('afterbegin',`<div class="guide-photo">${photo(key,key==='vfl'?'VFL':key==='lcLoop'?'LC loopback':'MMC loopback')}</div>`);
     card.append(sketch(node.visual));
   }
   if (node.note) card.append(el('p', 'test-note', node.note));

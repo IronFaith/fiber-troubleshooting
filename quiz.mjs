@@ -1,7 +1,7 @@
 import {loadExam,saveExam,clearExam} from './quiz-session.mjs?v=2026110103';
-import {art} from './academy.mjs?v=20261230';
+import {art} from './academy.mjs?v=2026123001';
 import {startExamCount,recordExamCompletion} from './site-counter.mjs?v=7';
-import {quizVisual, quizThumbnail, rankEmblem, examEmblem} from './quiz-visuals.mjs?v=20261230';
+import {quizVisual, quizThumbnail, rankEmblem, examEmblem} from './quiz-visuals.mjs?v=2026123001';
 
 import {questions, topics, allTopics, allDescriptions, levelFor, roundsForLevel, drawRoundIds, startAttempt, recordAnswer, isCorrectAnswer, resultsFor, roundProgress, apprenticeRank, loadQuizProgress, saveQuizProgress, recordRoundProgress, skillsFor,examDestination} from './quiz-data.mjs?v=2026110103';
 import {loadPatchBest} from './patch-practice-data.mjs?v=2026110103';

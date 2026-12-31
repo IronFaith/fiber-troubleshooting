@@ -2,7 +2,7 @@ import {startExamCount,recordExamCompletion} from './site-counter.mjs?v=7';
 import {cassetteFront, mmcHead} from './loop-visuals.mjs?v=2026110103';
 import {opticIllustration} from './patching-visuals.mjs?v=20261101';
 import {patchCableVisual} from './patch-cable-visuals.mjs?v=1';
-import {photo} from './equipment.mjs?v=20261230';
+import {photo} from './equipment.mjs?v=2026123001';
 import {patchTasks,headSerial,placementCorrect,placementExplanation,recordPatchAnswer,patchResult,loadPatchBest,savePatchBest,loadPatchDraft,savePatchDraft,clearPatchDraft} from './patch-practice-data.mjs?v=2026110103';
 
 function connectorArt(kind) {

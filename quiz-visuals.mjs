@@ -1,5 +1,5 @@
 import {cassetteFront, loopIllustration, mmcLoopback} from './loop-visuals.mjs?v=2026110103';
-import {photo} from './equipment.mjs?v=20261230';
+import {photo} from './equipment.mjs?v=2026123001';
 import {opticIllustration} from './patching-visuals.mjs?v=20261101';
 import {lightFlow} from './light-visuals.mjs?v=1';
 import {connectedCaseVisual} from './connected-case.mjs?v=2026110103';

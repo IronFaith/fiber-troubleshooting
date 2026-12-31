@@ -1,11 +1,11 @@
-import {translateLines} from './locale.mjs?v=20261230';
+import {translateLines} from './locale.mjs?v=2026123001';
 import {createCase,changeCase,assessment,faults,pointName,spanName,loopLabels,traceLabels,simulatedReadings,canPlaceTool,fiberPointName,traceFrom,traceName,traceKey,parseTraceKey,patchAt,traceStop,caseHistory,restoreCaseHistory,canVerifyService,caseStatus,nextCheckActions,identityLabels,comparisonLabels,isOptic,loopSource,loopResult,loopEntries} from './troubleshoot-state.mjs?v=20261230';
 import {workbenchDiagram} from './troubleshoot-visuals.mjs?v=20261230';
 import {toolNames,toolArt,mountToolDrag} from './troubleshoot-tools.mjs?v=2026110103';
 import {mountPatchDrag} from './troubleshoot-patching.mjs?v=2026110103';
 import {simpleVfl} from './vfl-simple.mjs?v=20261230';
 import {caseGuidance,retestFindingActions,pointChecks,testCoach} from './case-guidance.mjs?v=20261230';
-import {equipment,photo} from './equipment.mjs?v=20261230';
+import {equipment,photo} from './equipment.mjs?v=2026123001';
 
 const host=document.querySelector('#troubleshoot-workbench');
 const guided=document.querySelector('#guided-check');
@@ -232,7 +232,7 @@ function nextStep(s,a,guide,coach) {
   if(first)title='Test the optic first';
   const tone=waiting?'pending':a.issue==='conflict'?'conflict':a.tone;
   return `<div class="ts-next-step ${tone}">
-    <button type="button" data-photo="${key}" aria-haspopup="dialog">${photo(key,equipment[key][0])}</button>
+    <div class="ts-tool-picture">${photo(key,equipment[key][0])}</div>
     <div class="ts-decision"><small>${note}</small><strong>${escape(title)}</strong>${reason?`<p>${escape(reason)}</p>`:''}</div>
     <div class="ts-decision-actions">${button(action,first?`<span>Set up</span> · <span>LC loopback</span> · <span>${pointName(next.point,s)}</span>`:escape(label),'class="ts-go"')}
       ${unavailable(s,a,coach)}</div>

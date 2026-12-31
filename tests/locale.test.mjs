@@ -3,12 +3,25 @@ import assert from 'node:assert/strict';
 import {translate,translateLines,readLanguage,saveLanguage,languageKey,languageDirection,formatBidi} from '../locale.mjs';
 import {searchReference} from '../reference-data.mjs';
 import {connectedCaseQuestions} from '../connected-case.mjs';
-import {chapters,lessonSupport} from '../course-data.mjs';
+import {chapters,lessonSupport,topicLabels} from '../course-data.mjs';
+import {parts} from '../component-data.mjs';
+
+test('component explanations translate without changing model numbers, signed readings or units',()=>{
+  const values=text=>(text.match(/[+−]?\d+(?:\.\d+)*|\b(?:dBm|dB|mm|nm)\b|SFP\+|InGaAs|C9300L-24T-4X|FO-LB208|FI-500/g)??[]).sort();
+  for(const language of ['es','fr','ar'])for(const part of Object.values(parts)) {
+    for(const source of [part.role,part.inside,part.check]) {
+      const localized=translate(source,language);
+      assert.notEqual(localized,source,`${language}: ${source}`);
+      assert.deepEqual(values(localized),values(source),`${language}: ${source}`);
+    }
+  }
+});
 
 test('course objectives, self-checks, stages and navigation translate in every learner language',()=>{
   const messages=[
     ...Object.values(lessonSupport).flat(),
-    ...chapters.flatMap(stage=>[stage.title,stage.summary,stage.practice[0],...(stage.exam?[stage.exam[0]]:[])]),
+    'Fiber at a glance',
+    ...chapters.flatMap(stage=>[stage.title,stage.summary,stage.tip,stage.short,...stage.sections.map(id=>topicLabels[id]),stage.practice[0],...(stage.exam?[stage.exam[0]]:[])]),
     'All lessons are open. Jump to a topic below or scroll through the five stages.',
     'Stage 3 of 5','Start stage 2','Lesson 4 of 7','Lesson in this stage','What you’ll learn',
     'Check your understanding','Show explanation','Put this stage into practice','Related exam',
@@ -19,6 +32,7 @@ test('course objectives, self-checks, stages and navigation translate in every l
   ];
   for(const language of ['es','fr','ar'])for(const source of messages) {
     if(language==='es'&&source==='Loopbacks')continue; // Established Spanish technical term.
+    if(language==='fr'&&['Tests','Inspection'].includes(source))continue; // Same words in French.
     assert.notEqual(translate(source,language),source,`${language}: ${source}`);
   }
 });

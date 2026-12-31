@@ -1,17 +1,17 @@
-import {translate,getLanguage,formatBidi} from './locale.mjs?v=20261230';
-import {referenceTerms, referenceGroups, searchReference} from './reference-data.mjs?v=20261230';
+import {translate,getLanguage,formatBidi} from './locale.mjs?v=2026123001';
+import {referenceTerms, referenceGroups, searchReference} from './reference-data.mjs?v=2026123001';
 import {opticIllustration} from './patching-visuals.mjs?v=20261101';
 import {cassetteFront, mmcHead, loopIllustration} from './loop-visuals.mjs?v=2026110103';
 import {vflPen} from './test-tool-visuals.mjs?v=20261101';
-import {art} from './academy.mjs?v=20261230';
-import {photoGroup} from './equipment.mjs?v=20261230';
+import {art} from './academy.mjs?v=2026123001';
+import {photoGroup} from './equipment.mjs?v=2026123001';
 
 const text = (x,y,label) => `<text x="${x}" y="${y}" text-anchor="middle">${label}</text>`;
 const line = (x,y,end,color='#277bc2') => `<path d="M${x} ${y} H${end}" fill="none" stroke="${color}" stroke-width="5"/><path d="M${end-8} ${y-6} l8 6 -8 6" fill="none" stroke="${color}" stroke-width="3"/>`;
 const box = (x,y,label,width=88) => `<rect x="${x}" y="${y}" width="${width}" height="40" rx="6" fill="#edf4fa" stroke="#718b9e"/>${text(x+width/2,y+26,label)}`;
 
 function illustration(term) {
-  const photos={optic:['optic'],lc:['lc'],mmc:['mmc'],fanout:['bundle'],fiber:['fiber'],vfl:['vfl'],loop:['lcLoop','mmcLoop'],ferrule:['inspect']};
+  const photos={optic:['optic'],lc:['lc'],mmc:['mmc'],fanout:['bundle'],fiber:['fiber'],vfl:['vfl'],loop:['lcLoop','mmcLoop']};
   let height=170, drawing='', caption='Simplified teaching view';
   const art=term.art;
   if(art==='optic' || art==='lc') {
@@ -61,7 +61,8 @@ function illustration(term) {
     drawing+=line(210,74,333,art==='loss'?'#b7d3e8':'#277bc2');
     caption=art==='loss'?'Power can decrease along the fiber and connections.':art==='splice'?'A splice joins two fiber ends.':'Light travels inside the fiber.';
   }
-  const example=photos[term.art]?photoGroup(photos[term.art]):'';
+  const guide={cas:'cas',rack:'panel',splice:'splice',ferrule:'ferrule',tx:'optic',rx:'optic',power:'power'}[term.art];
+  const example=guide?`<a class="parts-link" href="./components.html#part-${guide}">How it works</a>`:photos[term.art]?photoGroup(photos[term.art]):'';
   return `${example}<figure class="reference-art lesson-figure light-paused"><svg viewBox="0 0 360 ${height}" role="img" aria-label="${caption}">${drawing}</svg><figcaption>${caption}</figcaption></figure>`;
 }
 
@@ -87,7 +88,7 @@ export function mountReference(menuPanel, closeMenu, menuButton) {
     results.innerHTML=terms.length?referenceGroups.map(group=>{
       const items=terms.filter(term=>term.group===group);
       return items.length?`<section class="reference-group"><h3>${group}</h3>${items.map(term=>`<details class="reference-entry" id="reference-${term.id}" ${selected===term.id?'open':''}>
-        <summary>${art(({fanout:'bundle',ticket:'list',ferrule:'inspect',splice:'fiber',loss:'power',loop:'lcLoop',rack:'cas'})[term.art]??term.art)}<strong>${term.label}</strong><span>${term.also}</span></summary><div class="reference-definition">${illustration(term)}<p>${term.definition}</p><p><strong>Why it matters:</strong> ${term.purpose}</p>
+        <summary>${art(({fanout:'bundle',ticket:'list',ferrule:'inspect',splice:'fiber',loss:'power',loop:'lcLoop',rack:'cas'})[term.art]??term.art)}<strong>${term.label}</strong><span>${term.also}</span></summary><div class="reference-definition"><p>${term.definition}</p><p><strong>Why it matters:</strong> ${term.purpose}</p>${illustration(term)}
         <a class="reference-lesson" href="./learn.html#${term.anchor}">See it in the lesson →</a>${term.source?`<a class="reference-source" href="${term.source[1]}" target="_blank" rel="noopener noreferrer">${term.source[0]} ↗</a>`:''}</div></details>`).join('')}</section>`:'';
     }).join(''):'<p class="reference-empty">No matching terms. Try “optic”, “polarity” or “VFL”, or choose All topics.</p>';
   }
